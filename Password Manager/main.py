@@ -1,6 +1,8 @@
+#json.load() converts the contents of json file into a python dict
 import pyperclip
 from tkinter import *
 from tkinter import messagebox
+import json
 # ---------------------------- PASSWORD GENERATOR ------------------------------- #
 #Password Generator Project
 from random import choice, randint, shuffle
@@ -38,24 +40,68 @@ def reset_Entries():
     password_entry.delete(0,END)
 
 def add_txt():
-    website = website_entry.get()
-    password = password_entry.get()
+    website = website_entry.get().capitalize()
+    password = password_entry.get().capitalize()
     email = email_entry.get()
-    if len(website) == 0 or len(password) == 0 or len(email) == 0:
+    new_data = {
+        website:{
+            "email": email,
+            "password" :password,
+        }
+    }
+    if len(website) == 0 or len(password) == 0:
         messagebox.showinfo(title="Error", message="Please Do not Leave Any Fields Empty!!")
+        reset_Entries()
     else:
-        is_ok = messagebox.askokcancel(title=website ,message=f"These are the details entered:\nEmail:{email}\nPassword:{password}\nIs it Ok to SAVE?")
-        if is_ok:
-            with open("Data.txt", 'a') as file:
-                file.write(f"{website} | {password} | {email}\n")
-    reset_Entries()
+        try:
+            with open("Data.json", 'r') as data_file:
+                #Read old data
+                data = json.load(data_file)
+                #updating old data with new data
+                data.update(new_data)
 
+            with open("Data.json",'w') as data_file:
+                #saving the updated data
+                json.dump(data, data_file, indent=4)
+
+        except FileNotFoundError:
+            with open("Data.json",'w') as data_file:
+                json.dump(new_data,data_file,indent=4)
+        finally:
+            reset_Entries()
+
+#------------------------------- Find Password ------------------------------------------------#
+def find_pass():
+    website = website_entry.get().capitalize()
+    if len(website) == 0:
+        messagebox.showinfo(title="Search",message="Website Box is Empty!! Please Enter a Website Name")
+        return
+    try:
+        with open("Data.json",'r') as data_file:
+            data = json.load(data_file)
+        # try:
+        #     password = data[website]["password"].capitalize()
+        #     messagebox.showinfo(title="Search",message=f"Email:{email}\nWebsite:{website}\nPassword of this Website is :{password}")
+        # except KeyError:
+        #     messagebox.showinfo(title="Search",message="The Password for this Website doesn't exist.")
+
+
+        #(very very important) Don't Use Try/Except when if/else can be used: cause they are treated with high priority and are not good to use everywhere.
+        if website in data:
+            email = data[website]["email"]
+            password = data[website]["password"]
+            messagebox.showinfo(title="Search",message=f"Email:{email}\nWebsite:{website}\nPassword of this Website is :{password}")
+        else:
+            messagebox.showinfo(title="Search", message="The Password for this Website doesn't exist.")
+
+    except FileNotFoundError:
+        messagebox.showinfo(title="Error",message="No Website Data Exists Please Add a Website With Password ")
 
 # ---------------------------- UI SETUP ------------------------------- #
 
 window = Tk()
 window.title("Password Manager")
-window.config(padx= 50,pady=50)
+window.config(padx= 20,pady=20)
 lock_image = PhotoImage(file ="logo.png")
 canvas = Canvas(width=200,height=200)
 canvas.create_image(100,100,image = lock_image)
@@ -70,8 +116,8 @@ password_label =Label(text="Password:")
 password_label.grid(row=3,column=0)
 
 #Entries
-website_entry = Entry(width=35)
-website_entry.grid(row= 1 ,column= 1,columnspan=2)
+website_entry = Entry(width=21)
+website_entry.grid(row= 1 ,column= 1)
 #
 website_entry.focus()
 email_entry = Entry(width=35)
@@ -88,5 +134,8 @@ add_button = Button(text="Add",width=36,command=add_txt)
 add_button.grid(row=4,column=1,columnspan=2)
 
 
-window.mainloop()
+#Search Button
+search_button = Button(text="Search",command=find_pass)
+search_button.grid(column=2,row=1)
 
+window.mainloop()
