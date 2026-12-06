@@ -4,7 +4,7 @@ import pandas as pd
 import random
 import smtplib
 my_email = "indikaramogh@gmail.com"
-password = "amypltljeswicvgm"
+#password =  oops accidently uploaded real pass here
 # 1. Update the birthdays.csv
 
 # 2. Check if today matches a birthday in the birthdays.csv
