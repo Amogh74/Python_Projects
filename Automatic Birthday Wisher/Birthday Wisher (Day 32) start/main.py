@@ -1,7 +1,7 @@
 #SMTP --> Simple Mail Transfer Protocol
 # import smtplib
 # my_email = "indikaramogh@gmail.com"
-# password = "amypltljeswicvgm"
+# password = oops accidently uploaded real pass here
 #
 #
 # with smtplib.SMTP("smtp.gmail.com",port=587) as connection:
